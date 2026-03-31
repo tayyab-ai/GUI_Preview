@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IGI Remote Console</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #0A0C12;
+            --sidebar-bg: #11141C;
+            --card-bg: #1A1F2A;
+            --card-bg-2: #161B25;
+            --border: #2A2F3A;
+            --border-light: #333A4A;
+            --accent: #3B82F6;
+            --accent-dark: #2563EB;
+            --accent-glow: rgba(59, 130, 246, 0.25);
+            --text-primary: #E5E7EB;
+            --text-secondary: #9CA3AF;
+            --text-muted: #6B7280;
+            --success: #10B981;
+            --success-glow: rgba(16, 185, 129, 0.25);
+            --danger: #EF4444;
+            --danger-glow: rgba(239, 68, 68, 0.2);
+            --warning: #F59E0B;
+            --warning-glow: rgba(245, 158, 11, 0.2);
+            --orange: #F97316;
+            --orange-glow: rgba(249, 115, 22, 0.2);
+            --sidebar-width: 260px;
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text-primary);
+            display: flex;
+            flex-direction: column;
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--border-light); }
+
+        .app-header {
+            height: 56px;
+            background: var(--sidebar-bg);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px 0 0;
+            flex-shrink: 0;
+            z-index: 100;
+        }
+
+        .logo-area {
+            width: var(--sidebar-width);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 20px;
+            border-right: 1px solid var(--border);
+            height: 100%;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .crosshair {
+            width: 28px;
+            height: 28px;
+            position: relative;
+        }
+
+        .crosshair::before,
+        .crosshair::after {
+            content: '';
+            position: absolute;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        .crosshair::before {
+            width: 2px;
+            height: 100%;
+            left: 50%;
+            top: 0;
+            transform: translateX(-50%);
+        }
+
+        .crosshair::after {
+            width: 100%;
+            height: 2px;
+            top: 50%;
+            left: 0;
+            transform: translateY(-50%);
+        }
+
+        .crosshair-circle {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            border: 2px solid var(--accent);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .logo-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.1;
+        }
+
+        .logo-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: 0.5px;
+        }
+
+        .logo-sub {
+            font-size: 9px;
+            font-weight: 500;
+            color: var(--accent);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .conn-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(16, 185, 129, 0.08);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--success);
+        }
+
+        .conn-dot {
+            width: 7px;
+            height: 7px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: pulse-green 2s infinite;
+        }
+
+        @keyframes pulse-green {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+            50% { box-shadow: 0 0 0 4px rgba(16, 185, 129, 0); }
+        }
+
+        .header-server-name {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .header-server-name span {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            width: 32px;
+            height: 32px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .icon-btn:hover {
+            background: var(--border);
+            color: var(--text-primary);
+            border-color: var(--border-light);
+        }
+
+        .app-body {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            overflow-y: auto;
+        }
+
+        .sidebar-section {
+            padding: 16px 12px 8px;
+        }
+
+        .sidebar-section-label {
+            font-size: 9px;
+            font-weight: 600;
+            color: var(--text-muted);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            padding: 0 8px;
+            margin-bottom: 6px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            position: relative;
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.04);
+            color: var(--text-primary);
+        }
+
+        .nav-item.active {
+            background: rgba(59, 130, 246, 0.12);
+            color: var(--accent);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+
+        .nav-item.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 3px;
+            height: 60%;
+            background: var(--accent);
+            border-radius: 0 2px 2px 0;
+        }
+
+        .nav-icon {
+            width: 18px;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        .nav-badge {
+            margin-left: auto;
+            background: var(--accent);
+            color: white;
+            font-size: 9px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 10px;
+            min-width: 18px;
+            text-align: center;
+        }
+
+        .nav-badge.danger { background: var(--danger); }
+        .nav-badge.success { background: var(--success); }
+
+        .sidebar-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 8px 12px;
+        }
+
+        .sidebar-server-card {
+            margin: 12px;
+            background: rgba(59, 130, 246, 0.06);
+            border: 1px solid rgba(59, 130, 246, 0.15);
+            border-radius: 10px;
+            padding: 12px;
+        }
+
+        .server-card-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .server-card-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+
+        .server-card-label {
+            font-size: 10px;
+            color: var(--text-muted);
+        }
+
+        .server-card-value {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .mini-progress {
+            height: 3px;
+            background: var(--border);
+            border-radius: 2px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .mini-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), #60A5FA);
+            border-radius: 2px;
+            transition: width 0.3s;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding: 12px;
+        }
+
+        .user-card {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .user-card:hover { border-color: var(--border-light); }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--accent), #8B5CF6);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .user-info { flex: 1; overflow: hidden; }
+        .user-name { font-size: 12px; font-weight: 600; color: var(--text-primary); }
+        .user-role { font-size: 10px; color: var(--text-muted); }
+
+        .main-panel {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+
+        .page-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .page-subtitle {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .breadcrumb span { color: var(--text-secondary); }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-title i {
+            color: var(--accent);
+            font-size: 12px;
+        }
+
+        .card-badge {
+            font-size: 10px;
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: rgba(16, 185, 129, 0.12);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .badge-info {
+            background: rgba(59, 130, 246, 0.12);
+            color: var(--accent);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+
+        .card-body { padding: 18px; }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 12px;
+        }
+
+        .status-item {
+            background: var(--card-bg-2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px 12px;
+            text-align: center;
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .status-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--accent);
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .status-item:hover::before { opacity: 1; }
+        .status-item:hover { border-color: var(--border-light); }
+
+        .status-item.highlight::before { opacity: 1; background: var(--success); }
+
+        .status-icon {
+            font-size: 16px;
+            color: var(--accent);
+            margin-bottom: 8px;
+        }
+
+        .status-item.highlight .status-icon { color: var(--success); }
+
+        .status-label {
+            font-size: 9px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 4px;
+        }
+
+        .status-value {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1;
+        }
+
+        .status-sub {
+            font-size: 9px;
+            color: var(--text-muted);
+            margin-top: 3px;
+        }
+
+        .actions-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 18px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+            letter-spacing: 0.3px;
+        }
+
+        .btn i { font-size: 11px; }
+
+        .btn-success {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-success:hover {
+            background: rgba(16, 185, 129, 0.25);
+            box-shadow: 0 0 16px rgba(16, 185, 129, 0.2);
+        }
+
+        .btn-warning {
+            background: rgba(245, 158, 11, 0.12);
+            color: var(--warning);
+            border: 1px solid rgba(245, 158, 11, 0.25);
+        }
+
+        .btn-warning:hover {
+            background: rgba(245, 158, 11, 0.22);
+            box-shadow: 0 0 16px rgba(245, 158, 11, 0.15);
+        }
+
+        .btn-orange {
+            background: rgba(249, 115, 22, 0.12);
+            color: var(--orange);
+            border: 1px solid rgba(249, 115, 22, 0.25);
+        }
+
+        .btn-orange:hover {
+            background: rgba(249, 115, 22, 0.22);
+            box-shadow: 0 0 16px rgba(249, 115, 22, 0.15);
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+        }
+
+        .btn-danger:hover {
+            background: rgba(239, 68, 68, 0.2);
+            box-shadow: 0 0 16px rgba(239, 68, 68, 0.15);
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+            border: 1px solid var(--accent);
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-dark);
+            box-shadow: 0 0 16px var(--accent-glow);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-ghost:hover {
+            background: var(--border);
+            color: var(--text-primary);
+        }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-input {
+            width: 100%;
+            background: var(--card-bg-2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 13px;
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            transition: all 0.2s;
+            outline: none;
+        }
+
+        .form-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .form-input[type="password"] { letter-spacing: 3px; }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .range-input {
+            width: 100%;
+            accent-color: var(--accent);
+            cursor: pointer;
+            height: 4px;
+            margin-top: 4px;
+        }
+
+        .range-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .range-value {
+            background: var(--card-bg-2);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--accent);
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .net-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .net-item:last-child { border-bottom: none; }
+
+        .net-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 500;
+            width: 100px;
+        }
+
+        .net-value {
+            font-size: 13px;
+            color: var(--text-primary);
+            font-weight: 600;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 0.5px;
+        }
+
+        .copy-btn {
+            width: 26px;
+            height: 26px;
+            background: var(--card-bg-2);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text-muted);
+            font-size: 10px;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: var(--border);
+            color: var(--accent);
+            border-color: rgba(59,130,246,0.3);
+        }
+
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .toggle-row:last-child { border-bottom: none; }
+
+        .toggle-label {
+            font-size: 12px;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .toggle-sub {
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-top: 1px;
+        }
+
+        .toggle {
+            position: relative;
+            width: 36px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
+        .toggle input { opacity: 0; width: 0; height: 0; }
+
+        .toggle-track {
+            position: absolute;
+            inset: 0;
+            background: var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .toggle-track::after {
+            content: '';
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            background: white;
+            border-radius: 50%;
+            top: 3px;
+            left: 3px;
+            transition: transform 0.2s;
+        }
+
+        .toggle input:checked + .toggle-track {
+            background: var(--accent);
+        }
+
+        .toggle input:checked + .toggle-track::after {
+            transform: translateX(16px);
+        }
+
+        .console-log {
+            background: #080B10;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            max-height: 150px;
+            overflow-y: auto;
+            line-height: 1.7;
+        }
+
+        .log-line { display: flex; gap: 10px; }
+        .log-time { color: #4B5563; flex-shrink: 0; }
+        .log-info { color: var(--accent); }
+        .log-success { color: var(--success); }
+        .log-warn { color: var(--warning); }
+        .log-error { color: var(--danger); }
+        .log-msg { color: #9CA3AF; }
+
+        .mini-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+        }
+
+        .mini-table th {
+            text-align: left;
+            padding: 6px 10px;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .mini-table td {
+            padding: 8px 10px;
+            color: var(--text-secondary);
+            border-bottom: 1px solid rgba(42,47,58,0.5);
+        }
+
+        .mini-table tr:last-child td { border-bottom: none; }
+        .mini-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+        .player-name {
+            color: var(--text-primary);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .team-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .team-blue { background: var(--accent); }
+        .team-red { background: var(--danger); }
+
+        .ping-bar {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .ping-good { color: var(--success); }
+        .ping-ok { color: var(--warning); }
+        .ping-bad { color: var(--danger); }
+
+        .status-bar {
+            height: 36px;
+            background: var(--sidebar-bg);
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            gap: 0;
+            flex-shrink: 0;
+        }
+
+        .status-bar-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 0 16px;
+            border-right: 1px solid var(--border);
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .status-bar-item:first-child { padding-left: 0; }
+        .status-bar-item:last-child { border-right: none; margin-left: auto; }
+
+        .status-bar-item i { font-size: 10px; }
+        .status-bar-item .val { color: var(--text-secondary); font-weight: 500; }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--success);
+            box-shadow: 0 0 6px var(--success);
+            animation: pulse-green 2s infinite;
+        }
+
+        .divider {
+            height: 1px;
+            background: var(--border);
+            margin: 4px 0 16px;
+        }
+
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .tag-blue {
+            background: rgba(59,130,246,0.12);
+            color: var(--accent);
+            border: 1px solid rgba(59,130,246,0.2);
+        }
+
+        .metrics-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .metric-block {
+            flex: 1;
+            text-align: center;
+        }
+
+        .metric-val {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1;
+        }
+
+        .metric-label {
+            font-size: 9px;
+            color: var(--text-muted);
+            margin-top: 3px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .metric-divider {
+            width: 1px;
+            height: 40px;
+            background: var(--border);
+        }
+
+        .chat-input-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .chat-input-row .form-input {
+            flex: 1;
+        }
+
+        .map-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            background: var(--card-bg-2);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 11px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+            margin: 3px;
+        }
+
+        .map-chip:hover {
+            border-color: var(--border-light);
+            color: var(--text-primary);
+        }
+
+        .map-chip.active {
+            background: rgba(59,130,246,0.1);
+            border-color: rgba(59,130,246,0.3);
+            color: var(--accent);
+        }
+
+        .map-chip i { font-size: 10px; }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            animation: fadeInUp 0.3s ease both;
+        }
+
+        .glow-accent { text-shadow: 0 0 10px rgba(59,130,246,0.5); }
+
+        .ban-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .ban-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .ban-name {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .ban-reason {
+            font-size: 10px;
+            color: var(--text-muted);
+        }
+
+        .ban-date {
+            font-size: 9px;
+            color: var(--danger);
+        }
+
+        .admin-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .flex-1 { flex: 1; }
+        .text-center { text-align: center; }
+        .mt-4 { margin-top: 16px; }
+        .mb-2 { margin-bottom: 8px; }
+        .w-100 { width: 100%; }
+    </style>
+</head>
+<body>
+
+<header class="app-header">
+    <div class="logo-area">
+        <div class="logo-icon">
+            <div class="crosshair">
+                <div class="crosshair-circle"></div>
+            </div>
+        </div>
+        <div class="logo-text">
+            <div class="logo-title">IGI Remote Console</div>
+            <div class="logo-sub">Server Manager v2.4</div>
+        </div>
+    </div>
+    <div class="header-right">
+        <div class="header-server-name">Connected to <span>IGI Combat Server</span></div>
+        <div class="conn-status"><div class="conn-dot"></div>ONLINE</div>
+        <div class="header-actions">
+            <div class="icon-btn" data-tip="Notifications"><i class="fas fa-bell"></i></div>
+            <div class="icon-btn" data-tip="Settings"><i class="fas fa-cog"></i></div>
+            <div class="icon-btn" data-tip="Disconnect"><i class="fas fa-power-off"></i></div>
+        </div>
+    </div>
+</header>
+
+<div class="app-body">
+    <aside class="sidebar">
+        <div class="sidebar-server-card" style="margin-top:16px;">
+            <div class="server-card-title"><i class="fas fa-server"></i> IGI Combat Server</div>
+            <div class="server-card-row"><span class="server-card-label">Map</span><span class="server-card-value">Ghost Town</span></div>
+            <div class="server-card-row"><span class="server-card-label">Mode</span><span class="server-card-value">TDM</span></div>
+            <div class="server-card-row"><span class="server-card-label">Players</span><span class="server-card-value" style="color: var(--success);">12 / 24</span></div>
+            <div class="mini-progress"><div class="mini-progress-fill" style="width: 50%;"></div></div>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="sidebar-section-label">Main</div>
+            <a class="nav-item active" data-tab="dashboard"><span class="nav-icon"><i class="fas fa-gauge-high"></i></span>Dashboard</a>
+            <a class="nav-item" data-tab="players"><span class="nav-icon"><i class="fas fa-users"></i></span>Players<span class="nav-badge success">12</span></a>
+            <a class="nav-item" data-tab="chat"><span class="nav-icon"><i class="fas fa-comments"></i></span>Chat<span class="nav-badge">3</span></a>
+            <a class="nav-item" data-tab="logs"><span class="nav-icon"><i class="fas fa-scroll"></i></span>Logs</a>
+        </div>
+
+        <div class="sidebar-divider"></div>
+
+        <div class="sidebar-section">
+            <div class="sidebar-section-label">Server</div>
+            <a class="nav-item" data-tab="settings"><span class="nav-icon"><i class="fas fa-sliders"></i></span>Settings</a>
+            <a class="nav-item" data-tab="mapcontrol"><span class="nav-icon"><i class="fas fa-map"></i></span>Map Control</a>
+            <a class="nav-item" data-tab="maplist"><span class="nav-icon"><i class="fas fa-list-ol"></i></span>Maplist</a>
+            <a class="nav-item" data-tab="banlist"><span class="nav-icon"><i class="fas fa-ban"></i></span>Banlist<span class="nav-badge danger">7</span></a>
+        </div>
+
+        <div class="sidebar-divider"></div>
+
+        <div class="sidebar-section">
+            <div class="sidebar-section-label">Admin</div>
+            <a class="nav-item" data-tab="admins"><span class="nav-icon"><i class="fas fa-shield-halved"></i></span>Admins</a>
+            <a class="nav-item" data-tab="autoadmin"><span class="nav-icon"><i class="fas fa-robot"></i></span>Auto-Admin</a>
+        </div>
+
+        <div class="sidebar-bottom">
+            <div class="user-card">
+                <div class="user-avatar">AD</div>
+                <div class="user-info"><div class="user-name">Admin</div><div class="user-role">Super Administrator</div></div>
+                <i class="fas fa-chevron-right" style="color: var(--text-muted); font-size: 10px;"></i>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-panel" id="mainPanel">
+        <!-- Content will be dynamically loaded here -->
+        <div class="text-center" style="padding: 40px;">Loading...</div>
+    </main>
+</div>
+
+<div class="status-bar">
+    <div class="status-bar-item"><div class="status-dot"></div><span>Online</span></div>
+    <div class="status-bar-item"><i class="fas fa-users"></i>Players: <span class="val">12 / 24</span></div>
+    <div class="status-bar-item"><i class="fas fa-clock"></i>Uptime: <span class="val">3d 2h 14m</span></div>
+    <div class="status-bar-item"><i class="fas fa-map"></i>Map: <span class="val">Ghost Town</span></div>
+    <div class="status-bar-item"><i class="fas fa-wifi"></i>Ping: <span class="val" style="color:var(--success);">12ms</span></div>
+    <div class="status-bar-item"><i class="fas fa-user-shield"></i>Profile: <span class="val">default</span></div>
+    <div class="status-bar-item" style="border-right:none; margin-left:auto; border-left: 1px solid var(--border);"><i class="fas fa-code-branch"></i><span class="val">IGI-RC v2.4.1</span></div>
+</div>
+
+<script>
+    // Tab Content Definitions
+    const tabContents = {
+        dashboard: `
+            <div class="page-header"><div><div class="page-title">Dashboard</div><div class="page-subtitle">Real-time server management & monitoring</div></div><div class="breadcrumb"><i class="fas fa-server"></i><span>IGI Combat Server</span><i class="fas fa-chevron-right" style="font-size:9px;"></i><span>Dashboard</span></div></div>
+            <div class="card highlighted"><div class="card-header"><div class="card-title"><i class="fas fa-satellite-dish"></i> Server Status</div><div style="display:flex; gap:8px;"><span class="card-badge badge-success"><i class="fas fa-circle" style="font-size:7px;"></i> LIVE</span><span class="card-badge badge-info">Round 2 / 3</span></div></div><div class="card-body"><div class="status-grid"><div class="status-item highlight"><div class="status-icon"><i class="fas fa-server"></i></div><div class="status-label">Server Name</div><div class="status-value" style="font-size:11px;">IGI Combat</div><div class="status-sub">Primary</div></div><div class="status-item"><div class="status-icon"><i class="fas fa-map-location-dot"></i></div><div class="status-label">Current Map</div><div class="status-value" style="font-size:12px;">Ghost Town</div><div class="status-sub">MP_014</div></div><div class="status-item"><div class="status-icon"><i class="fas fa-crosshairs"></i></div><div class="status-label">Game Mode</div><div class="status-value" style="font-size:11px;">TDM</div><div class="status-sub">Team Deathmatch</div></div><div class="status-item"><div class="status-icon"><i class="fas fa-users"></i></div><div class="status-label">Players</div><div class="status-value glow-accent">12<span style="font-size:11px;color:var(--text-muted);font-weight:400;">/24</span></div><div class="status-sub">2 reserved</div></div><div class="status-item"><div class="status-icon"><i class="fas fa-clock"></i></div><div class="status-label">Time Left</div><div class="status-value" style="color:var(--warning);">15:32</div><div class="status-sub">of 30:00</div></div><div class="status-item"><div class="status-icon"><i class="fas fa-bullseye"></i></div><div class="status-label">Tickets</div><div class="status-value">124<span style="font-size:11px;color:var(--text-muted);font-weight:400;">/250</span></div><div class="status-sub">Team Balance</div></div></div></div></div>
+            <div class="two-col"><div class="card"><div class="card-header"><div class="card-title"><i class="fas fa-bolt"></i> Quick Actions</div></div><div class="card-body"><div class="actions-row" style="margin-bottom:14px;"><button class="btn btn-success"><i class="fas fa-play"></i> Start Match</button><button class="btn btn-warning"><i class="fas fa-pause"></i> Pause</button><button class="btn btn-orange"><i class="fas fa-rotate-right"></i> Restart</button><button class="btn btn-danger"><i class="fas fa-user-slash"></i> Kick All</button></div><div class="actions-row"><button class="btn btn-ghost"><i class="fas fa-forward-step"></i> Next Map</button><button class="btn btn-ghost"><i class="fas fa-flag"></i> End Round</button><button class="btn btn-ghost"><i class="fas fa-arrows-rotate"></i> Shuffle Teams</button></div><div class="divider" style="margin-top:16px;"></div><div class="toggle-row"><div><div class="toggle-label">Ranked Server</div><div class="toggle-sub">Enable official ranking</div></div><label class="toggle"><input type="checkbox" checked><div class="toggle-track"></div></label></div><div class="toggle-row"><div><div class="toggle-label">Friendly Fire</div><div class="toggle-sub">Allow team damage</div></div><label class="toggle"><input type="checkbox"><div class="toggle-track"></div></label></div><div class="toggle-row"><div><div class="toggle-label">Auto Balance</div><div class="toggle-sub">Balance teams automatically</div></div><label class="toggle"><input type="checkbox" checked><div class="toggle-track"></div></label></div></div></div>
+            <div class="card"><div class="card-header"><div class="card-title"><i class="fas fa-chart-line"></i> Live Metrics</div><span class="card-badge badge-info">Auto refresh: 5s</span></div><div class="card-body"><div class="metrics-row" style="margin-bottom:20px;"><div class="metric-block"><div class="metric-val" style="color:var(--success);">12</div><div class="metric-label">Online Players</div></div><div class="metric-divider"></div><div class="metric-block"><div class="metric-val">47ms</div><div class="metric-label">Avg Ping</div></div><div class="metric-divider"></div><div class="metric-block"><div class="metric-val" style="color:var(--accent);">3d 2h</div><div class="metric-label">Uptime</div></div></div><div class="card-title" style="font-size:11px; margin-bottom:8px;"><i class="fas fa-users"></i> Active Players</div><table class="mini-table"><thead><tr><th>Player</th><th>Score</th><th>Kills</th><th>Ping</th><th></th></tr></thead><tbody><tr><td><span class="player-name"><span class="team-dot team-blue"></span>ShadowSniper</span></td><td>320</td><td>18</td><td><span class="ping-bar ping-good"><i class="fas fa-signal"></i> 32ms</span></td><td><span class="tag tag-blue">Admin</span></td></tr><tr><td><span class="player-name"><span class="team-dot team-blue"></span>DeltaForce01</span></td><td>280</td><td>14</td><td><span class="ping-bar ping-good"><i class="fas fa-signal"></i> 45ms</span></td><td></td></tr><tr><td><span class="player-name"><span class="team-dot team-red"></span>GhostRecon_X</span></td><td>195</td><td>11</td><td><span class="ping-bar ping-ok"><i class="fas fa-signal"></i> 87ms</span></td><td></td></tr><tr><td><span class="player-name"><span class="team-dot team-red"></span>NightHawk99</span></td><td>140</td><td>8</td><td><span class="ping-bar ping-bad"><i class="fas fa-signal"></i> 210ms</span></td><td></td></tr></tbody></table></div></div></div>
+            <div class="two-col"><div class="card"><div class="card-header"><div class="card-title"><i class="fas fa-sliders"></i> Server Settings</div><button class="btn btn-primary" style="padding:6px 14px; font-size:11px;"><i class="fas fa-save"></i> Apply</button></div><div class="card-body"><div class="form-grid"><div class="form-group"><label class="form-label">Max Players</label><div class="range-group"><input type="range" class="range-input" min="2" max="64" value="24" oninput="this.nextElementSibling.textContent=this.value"><div class="range-value">24</div></div></div><div class="form-group"><label class="form-label">Reserved Slots</label><input type="number" class="form-input" value="2" min="0" max="10"></div><div class="form-group"><label class="form-label">Server Password</label><input type="password" class="form-input" value="secret123"></div><div class="form-group"><label class="form-label">Server Name</label><input type="text" class="form-input" value="IGI Combat Server"></div><div class="form-group"><label class="form-label">Time Limit (min)</label><input type="number" class="form-input" value="30"></div><div class="form-group"><label class="form-label">Rounds</label><input type="number" class="form-input" value="3"></div><div class="form-group"><label class="form-label">Score Limit</label><input type="number" class="form-input" value="250"></div><div class="form-group"><label class="form-label">Ticket Ratio (%)</label><div class="range-group"><input type="range" class="range-input" min="50" max="150" value="100" oninput="this.nextElementSibling.textContent=this.value+'%'"><div class="range-value">100%</div></div></div></div><div class="form-group"><label class="form-label">Welcome Message</label><input type="text" class="form-input" value="Welcome to IGI Combat Server! Follow the rules."></div></div></div>
+            <div><div class="card"><div class="card-header"><div class="card-title"><i class="fas fa-network-wired"></i> Network Configuration</div></div><div class="card-body"><div class="net-item"><span class="net-label"><i class="fas fa-globe"></i> IP Address</span><span class="net-value">185.124.78.21</span><div class="copy-btn"><i class="fas fa-copy"></i></div></div><div class="net-item"><span class="net-label"><i class="fas fa-plug"></i> Game Port</span><span class="net-value">7777</span><div class="copy-btn"><i class="fas fa-copy"></i></div></div><div class="net-item"><span class="net-label"><i class="fas fa-terminal"></i> R-Con IP</span><span class="net-value">185.124.78.21</span><div class="copy-btn"><i class="fas fa-copy"></i></div></div><div class="net-item"><span class="net-label"><i class="fas fa-key"></i> R-Con Port</span><span class="net-value">4721</span><div class="copy-btn"><i class="fas fa-copy"></i></div></div><div class="net-item"><span class="net-label"><i class="fas fa-clock"></i> Latency</span><span class="net-value" style="color:var(--success);">12ms</span><div style="width:26px;"></div></div></div></div>
+            <div class="card"><div class="card-header"><div class="card-title"><i class="fas fa-terminal"></i> Console Output</div><div><button class="btn btn-ghost" style="padding:5px 10px;"><i class="fas fa-trash"></i> Clear</button><button class="btn btn-ghost" style="padding:5px 10px;"><i class="fas fa-download"></i> Export</button></div></div><div class="card-body"><div class="console-log"><div class="log-line"><span class="log-time">[03:14:21]</span><span class="log-info">[INFO]</span><span class="log-msg">Server started on port 7777</span></div><div class="log-line"><span class="log-time">[03:14:22]</span><span class="log-success">[JOIN]</span><span class="log-msg">ShadowSniper connected</span></div><div class="log-line"><span class="log-time">[03:15:01]</span><span class="log-success">[JOIN]</span><span class="log-msg">DeltaForce01 connected</span></div><div class="log-line"><span class="log-time">[03:25:00]</span><span class="log-info">[INFO]</span><span class="log-msg">Round 2 started — Ghost Town TDM</span></div></div><div class="chat-input-row"><input type="text" class="form-input" placeholder="Send command or chat message..."><button class="btn btn-primary"><i class="fas fa-paper-plane"></i></button></div></div></div></div></div>`,
+        
+        players: `
+            <div class="page-header"><div><div class="page-title">Players</div><div class="page-subtitle">Manage active players & server bans</div></div><div class="breadcrumb"><i class="fas fa-server"></i><span>IGI Combat Server</span><i class="fas fa-chevron-right"></i><span>Players</span></div></div>
+            <div class="card"><div class="card-header"><div class="card-title"><i class="fas fa-users"></i> Active Players (12/24)</div><button class="btn btn-primary"><i class="fas fa-user-plus"></i> Add Bot</button></div><div class="card-body"><table class="mini-table w-100"><thead><tr><th>Player</th><th>Score</th><th>Kills</th><th>Deaths</th><th>Ping</th><th>Actions</th></tr></thead><tbody><tr><td><span class="player-name"><span class="team-dot team-blue"></span>ShadowSniper</span></td><td>320</td><td>18</td><td>5</td><td>32ms</td><td><button class="btn btn-ghost" style="padding:4px 8px;"><i class="fas fa-gavel"></i> Kick</button> <button class="btn btn-danger" style="padding:4px 8px;"><i class="fas fa-ban"></i> Ban</button></td></tr><tr><td><span class="player-name"><span class="team-dot team-blue"></span>DeltaForce01</span></td><td>280</td><td>14</td><td>7</td><td>45ms</td><td><button class="btn btn-ghost" style="padding:4px 8px;">Kick</button> <button class="btn btn-danger" style="padding:4px 8px;">Ban</button></td></tr><tr><td><span class="player-name"><span class="team-dot team-red"></span>GhostRecon_X</span></td><td>195</td><td>11</td><td>9</td><td>87ms</td><td><button class="btn btn-ghost" style="padding:4px 8px;">Kick</button> <button class="btn btn-danger" style="padding:4px 8px;">Ban</button></td></tr><tr><td><span class="player-name"><span class="team-dot team-red"></span>NightHawk99</span></td><td>140</td><td>8</td><td>12</td><td>210ms</td><td><button class="btn btn-ghost" style="padding:4px 8px;">Kick</button> <button class="btn btn-danger" style="padding:4px 8px;">Ban</button></td></tr></tbody></table></div></div>`,
+        
+        chat: `
+            <div class="page-header"><div><div class="page-title">Chat Logs</div><div class="page-subtitle">Real-time chat monitoring & messaging</div></div><div class="breadcrumb"><i class="fas fa-server"></i><span>IGI Combat Server</span><i class="fas fa-chevron-right"></i><span>Chat</span></div></div>
+            <div class="card"><div class="card-header"><div class="card-title"><i class="fas fa-comments"></i> Global Chat</div><span class="card-badge badge-info">Live</span></div><div class="card-body"><div class="console-log" style="max-height: 400px;"><div class="log-line"><span class="log-time">[15:32:11]</span><span class="log-info">[ShadowSniper]</span><span class="log-msg">GG everyone!</span></div><div class="log-line"><span class="log-time">[15:31:45]</span><span class="log-info">[DeltaForce01]</span><span class="log-msg">Nice shot!</span></div><div class="log-line"><span class="log-time">[15:30:22]</span><span class="log-info">[GhostRecon_X]</span><span class="log-msg">Need backup at B site</span></div><div class="log-line"><span class="log-time">[15:28:03]</span><span class="log-info">[Admin]</span><span class="log-msg">Welcome to IGI Combat Server</span></div></div><div class="chat-input-row mt-4"><input type="text" class="form-input" placeholder="Send message as Admin..."><button class="btn btn-primary"><i class="fas fa-paper-plane"></i> Send</button></div></div></div>`,
+        
+        logs: `
+            <div class="page-header"><div><div class="page-title">Server Logs</div><div class="page-subtitle">Complete server activity history</div></div><div class="breadcrumb"><i class="fas fa-server"></i><span>IGI Combat Server</span><i class="fas fa-chevron-right"></i><span>Logs</span></div></div>
+            <div class="card"><div class="card-header"><div class="card-title"><i class="fas fa-history"></i> System Logs</div><div><button class="btn btn-ghost"><i class="fas fa-download"></i> Export</button></div></div><div class="card-body"><div class="console-log" style="max-height: 500px;"><div class="log-line"><span class="log-time">[03:14:21]</span><span class="log-info">[INFO]</span><span class="log-msg">Server initialized</span></div><div class="log-line"><span class="log-time">[03:14:22]</span><span class="log-success">[JOIN]</span><span class="log-msg">ShadowSniper joined</span></div><div class="log-line"><span class="log-time">[03:15:01]</span><span class="log-success">[JOIN]</span><span class="log-msg">DeltaForce01 joined</span></div><div class="log-line"><span class="log-time">[03:18:44]</span><span class="log-warn">[WARN]</span><span class="log-msg">High ping detected: 210ms</span></div><div class="log-line"><span class="log-time">[03:22:33]</span><span class="log-error">[KICK]</span><span class="log-msg">ToxicUser kicked</span></div></div></div></div>`,
+        
+        settings: `
+            <div class="page-header"><div><div class="page-title">Server Settings</div><div class="page-subtitle">Configure game & network parameters</div></div><div class="breadcrumb"><i class="fas fa-server"></i><span>IGI Combat Server</span><i class="fas fa-chevron-right"></i><span>Settings</span></div></div>
+            <div class="card"><div class="card-header"><div class="card-title"><i class="fas fa-sliders"></i> Game Settings</div><button class="btn btn-primary">Save Changes</button></div><div class="card-body"><div class="form-grid"><div class="form-group"><label class="form-label">Max Players</label><input type="number" class="form-input" value="24"></div><div class="form-group"><label class="form-label">Reserved Slots</label><input type="number" class="form-input" value="2"></div><div class="form-group"><label class="form-label">Server Password</label><input type="password" class="form-input" value="******"></div><div class="form-group"><label class="form-label">Server Name</label><input type="text" class="form-input" value="IGI Combat Server"></div><div class="form-group"><label class="form-label">Time Limit (min)</label><input type="number" class="form-input" value="30"></div><div class="form-group"><label class="form-label">Score Limit</label><input type="number" class="form-input" value="250"></div></div><div class="toggle-row"><div><div class="toggle-label">Ranked Server</div></div><label class="toggle"><input type="checkbox" checked><div class="toggle-track"></div></label></div><div class="toggle-row"><div><div class="toggle-label">Friendly Fire</div></div><label class="toggle"><input type="checkbox"><div class="toggle-track"></div></label></div></div></div>`,
+        
+        mapcontrol: `
+            <div class="page-header"><div><div class="page-title">Map Control</div><div class="page-subtitle">Vote & change maps</div></div><div class="breadcrumb"><i class="fas fa-server"></i><span>IGI Combat Server</span><i class="fas fa-chevron-right"></i><span>Map Control</span></div></div>
+            <div class="two-col"><div class="card"><div class="card-header"><div class="card-title"><i class="fas fa-map"></i> Current Map</div></div><div class="card-body text-center"><div style="font-size:48px; margin:20px;">🗺️</div><div class="status-value">Ghost Town</div><div class="status-sub">Team Deathmatch</div><button class="btn btn-primary mt-4">Change Map</button></div></div>
+            <div class="card"><div class="card-header"><div class="card-title"><i class="fas fa-chart-simple"></i> Map Voting</div></div><div class="card-body"><div class="map-chip active"><i class="fas fa-map"></i> Ghost Town (8 votes)</div><div class="map-chip"><i class="fas fa-map"></i> Urban Siege (5 votes)</div><div class="map-chip"><i class="fas fa-map"></i> Desert Storm (3 votes)</div></div></div></div>`,
+        
+        maplist: `
+            <div class="page-header"><div><div class="page-title">Map Rotation</div><div class="page-subtitle">Manage map list & order</div></div><div class="breadcrumb"><i class="fas fa-server"></i><span>IGI Combat Server</span><i class="fas fa-chevron-right"></i><span>Maplist</span></div></div>
+            <div class="card"><div class="card-header"><div class="card-title"><i class="fas fa-list-ol"></i> Map Rotation List</div><button class="btn btn-primary"><i class="fas fa-plus"></i> Add Map</button></div><div class="card-body"><div class="ban-item"><div><div class="ban-name">1. Ghost Town</div><div class="ban-reason">TDM - 30 min</div></div><button class="btn btn-danger" style="padding:4px 10px;">Remove</button></div><div class="ban-item"><div><div class="ban-name">2. Urban Siege</div><div class="ban-reason">TDM - 30 min</div></div><button class="btn btn-danger" style="padding:4px 10px;">Remove</button></div><div class="ban-item"><div><div class="ban-name">3. Desert Storm</div><div class="ban-reason">TDM - 30 min</div></div><button class="btn btn-danger" style="padding:4px 10px;">Remove</button></div></div></div>`,
+        
+        banlist: `
+            <div class="page-header"><div><div class="page-title">Ban List</div><div class="page-subtitle">Banned players & unban management</div></div><div class="breadcrumb"><i class="fas fa-server"></i><span>IGI Combat Server</span><i class="fas fa-chevron-right"></i><span>Banlist</span></div></div>
+            <div class="card"><div class="card-header"><div class="card-title"><i class="fas fa-ban"></i> Banned Players (7)</div><button class="btn btn-primary"><i class="fas fa-plus"></i> Add Ban</button></div><div class="card-body"><div class="ban-item"><div><div class="ban-name">ToxicPlayer_99</div><div class="ban-reason">Reason: Excessive toxicity</div><div class="ban-date">Banned: 2024-03-15</div></div><button class="btn btn-success" style="padding:4px 10px;">Unban</button></div><div class="ban-item"><div><div class="ban-name">Hacker_XYZ</div><div class="ban-reason">Reason: Cheating / Aimbot</div><div class="ban-date">Banned: 2024-03-10</div></div><button class="btn btn-success" style="padding:4px 10px;">Unban</button></div></div></div>`,
+        
+        admins: `
+            <div class="page-header"><div><div class="page-title">Admin Management</div><div class="page-subtitle">Manage administrator privileges</div></div><div class="breadcrumb"><i class="fas fa-server"></i><span>IGI Combat Server</span><i class="fas fa-chevron-right"></i><span>Admins</span></div></div>
+            <div class="card"><div class="card-header"><div class="card-title"><i class="fas fa-shield-halved"></i> Admin List</div><button class="btn btn-primary"><i class="fas fa-user-plus"></i> Add Admin</button></div><div class="card-body"><div class="admin-item"><div><div class="ban-name">Sindbaad</div><div class="ban-reason">Full Access</div></div><button class="btn btn-danger" style="padding:4px 10px;">Remove</button></div><div class="admin-item"><div><div class="ban-name">IGI_Senato</div><div class="ban-reason">Moderator</div></div><button class="btn btn-danger" style="padding:4px 10px;">Remove</button></div></div></div>`,
+            
+        autoadmin: `
+            <div class="page-header"><div><div class="page-title">Auto-Admin Rules</div><div class="page-subtitle">Automated moderation settings</div></div><div class="breadcrumb"><i class="fas fa-server"></i><span>IGI Combat Server</span><i class="fas fa-chevron-right"></i><span>Auto-Admin</span></div></div>
+            <div class="card"><div class="card-header"><div class="card-title"><i class="fas fa-robot"></i> Automation Rules</div><button class="btn btn-primary">Save Rules</button></div><div class="card-body"><div class="toggle-row"><div><div class="toggle-label">Auto-Kick High Ping</div><div class="toggle-sub">Kick players above 250ms</div></div><label class="toggle"><input type="checkbox" checked><div class="toggle-track"></div></label></div><div class="toggle-row"><div><div class="toggle-label">Auto-Ban Swear Words</div><div class="toggle-sub">Ban players using profanity</div></div><label class="toggle"><input type="checkbox" checked><div class="toggle-track"></div></label></div><div class="toggle-row"><div><div class="toggle-label">Team Balance</div><div class="toggle-sub">Auto-balance teams</div></div><label class="toggle"><input type="checkbox" checked><div class="toggle-track"></div></label></div><div class="form-group mt-4"><label class="form-label">Ping Threshold (ms)</label><input type="number" class="form-input" value="250"></div></div></div>`
+    };
+
+    // Tab switching function
+    function switchTab(tabId) {
+        // Update active class on nav items
+        document.querySelectorAll('.nav-item').forEach(item => {
+            if (item.getAttribute('data-tab') === tabId) {
+                item.classList.add('active');
+            } else {
+                item.classList.remove('active');
+            }
+        });
+
+        // Update main panel content
+        const mainPanel = document.getElementById('mainPanel');
+        if (tabContents[tabId]) {
+            mainPanel.innerHTML = tabContents[tabId];
+        } else {
+            mainPanel.innerHTML = tabContents['dashboard'];
+        }
+
+        // Re-attach copy button functionality
+        document.querySelectorAll('.copy-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const original = this.innerHTML;
+                this.innerHTML = '<i class="fas fa-check" style="color:var(--success)"></i>';
+                setTimeout(() => { this.innerHTML = original; }, 1200);
+            });
+        });
+    }
+
+    // Attach click handlers to all nav items
+    document.querySelectorAll('.nav-item').forEach(item => {
+        item.addEventListener('click', function(e) {
+            e.preventDefault();
+            const tabId = this.getAttribute('data-tab');
+            if (tabId) {
+                switchTab(tabId);
+            }
+        });
+    });
+
+    // Load default dashboard on page load
+    switchTab('dashboard');
+</script>
+</body>
+</html>
